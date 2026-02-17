@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Reclamações Veiculares</title>
+<style>
+body {font-family: Arial, sans-serif; margin:0; background:#f4f6f8;}
+.container {max-width:800px; margin:40px auto; background:#fff; padding:30px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+h1 {margin-bottom:20px;}
+label {display:block; margin-top:15px; font-weight:bold;}
+input, select, textarea {width:100%; padding:10px; margin-top:5px; border:1px solid #ccc; border-radius:5px;}
+button {margin-top:20px; padding:12px; border:none; border-radius:5px; cursor:pointer;}
+.submit {background:#1f2937; color:#fff;}
+.export {background:#2563eb; color:#fff; margin-left:10px;}
+.small {font-size:0.85em; color:#666;}
+.success {color:green; margin-top:15px;}
+.error {color:red; margin-top:15px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Registro de Reclamações</h1>
+
+<form id="complaintForm">
+<label>Nome *</label>
+<input type="text" id="name" required>
+
+<label>Email *</label>
+<input type="email" id="email" required>
+
+<label>Marca do Veículo *</label>
+<input type="text" id="brand" required>
+
+<label>Modelo *</label>
+<input type="text" id="model" required>
+
+<label>Ano *</label>
+<input type="number" id="year" min="1950" max="2100" required>
+
+<label>Descrição do Problema *</label>
+<textarea id="description" rows="5" required></textarea>
+
+<label>Anexar Foto (opcional)</label>
+<input type="file" id="photo" accept="image/*">
+
+<button type="submit" class="submit">Registrar Reclamação</button>
+<button type="button" class="export" onclick="exportData()">Exportar Dados</button>
+
+<div id="message"></div>
+</form>
+
+<p class="small">
+Observação: Os dados ficam armazenados localmente no navegador.
+</p>
+
+</div>
+
+<script>
+const form = document.getElementById('complaintForm');
+const message = document.getElementById('message');
+
+form.addEventListener('submit', function(e){
+    e.preventDefault();
+
+    const reader = new FileReader();
+    const photoInput = document.getElementById('photo').files[0];
+
+    function saveData(photoBase64=null){
+        const complaint = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            brand: document.getElementById('brand').value,
+            model: document.getElementById('model').value,
+            year: document.getElementById('year').value,
+            description: document.getElementById('description').value,
+            photo: photoBase64,
+            date: new Date().toISOString()
+        };
+
+        const complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+        complaints.push(complaint);
+        localStorage.setItem('complaints', JSON.stringify(complaints));
+
+        message.innerHTML = "<div class='success'>Reclamação registrada com sucesso.</div>";
+        form.reset();
+    }
+
+    if(photoInput){
+        reader.onload = function(){
+            saveData(reader.result);
+        }
+        reader.readAsDataURL(photoInput);
+    } else {
+        saveData();
+    }
+});
+
+function exportData(){
+    const data = localStorage.getItem('complaints');
+    if(!data){
+        alert("Nenhuma reclamação registrada.");
+        return;
+    }
+    const blob = new Blob([data], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reclamacoes.json";
+    a.click();
+}
+</script>
+
+</body>
+</html>
